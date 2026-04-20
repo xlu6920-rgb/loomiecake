@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>蛋糕拼装器</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#fff5f7;
+  padding:20px;
+}
+h1{ color:#e91e63; }
+
+.section{ margin-bottom:15px; }
+
+button{
+  margin:5px;
+  padding:6px 10px;
+  border-radius:15px;
+  border:1px solid #ccc;
+  cursor:pointer;
+  background:white;
+}
+.active{
+  background:#e91e63;
+  color:white;
+}
+
+#cake{
+  position:relative;
+  width:260px;
+  height:260px;
+  margin-top:20px;
+}
+
+#cake img{
+  position:absolute;
+  width:100%;
+}
+
+/* 图层顺序 */
+#inside { z-index:1 }
+#base { z-index:2 }
+#l1 { z-index:3 }
+#l2 { z-index:4 }
+#outside { z-index:5 }
+#decor { z-index:6 }
+#tops { z-index:7 }
+</style>
+
+</head>
+<body>
+
+<h1>🍰 拼装你的蛋糕</h1>
+
+<div class="section">
+<h3>外层奶油</h3>
+<button onclick="set('outside','OutsideBasic',this)" class="active">基础</button>
+<button onclick="set('outside','OutsideChoco',this)">巧克力</button>
+<button onclick="set('outside','OutsideEarlytea',this)">伯爵</button>
+<button onclick="set('outside','OutsideMatcha',this)">抹茶</button>
+<button onclick="set('outside','OutsideVanilla',this)">香草</button>
+</div>
+
+<div class="section">
+<h3>内层奶油</h3>
+<button onclick="set('inside','InsideBasic',this)" class="active">基础</button>
+<button onclick="set('inside','InsideChoco',this)">巧克力</button>
+<button onclick="set('inside','InsideEarlytea',this)">伯爵</button>
+<button onclick="set('inside','InsideMatcha',this)">抹茶</button>
+<button onclick="set('inside','InsideVanilla',this)">香草</button>
+</div>
+
+<div class="section">
+<h3>蛋糕胚</h3>
+<button onclick="set('base','InnerVanilla',this)" class="active">香草</button>
+<button onclick="set('base','InnerChoco',this)">巧克力</button>
+<button onclick="set('base','InnerEartea',this)">伯爵</button>
+<button onclick="set('base','InnerMatcha',this)">抹茶</button>
+</div>
+
+<div class="section">
+<h3>夹心 Layer1</h3>
+<button onclick="set('l1','L1Choco',this)">巧克力</button>
+<button onclick="set('l1','L1Crispy',this)">脆脆</button>
+<button onclick="set('l1','L1Earlytea',this)">伯爵</button>
+<button onclick="set('l1','L1Jam',this)">果酱</button>
+<button onclick="set('l1','L1Matcha',this)">抹茶</button>
+<button onclick="set('l1','L1Straw',this)">草莓</button>
+</div>
+
+<div class="section">
+<h3>夹心 Layer2</h3>
+<button onclick="set('l2','L2Choco',this)">巧克力</button>
+<button onclick="set('l2','L2Crispy',this)">脆脆</button>
+<button onclick="set('l2','L2Earlytea',this)">伯爵</button>
+<button onclick="set('l2','L2Jam',this)">果酱</button>
+<button onclick="set('l2','L2Matcha',this)">抹茶</button>
+<button onclick="set('l2','L2Straw',this)">草莓</button>
+</div>
+
+<div class="section">
+<h3>外部装饰</h3>
+<button onclick="set('decor','OutCream1',this)">样式1</button>
+<button onclick="set('decor','OutCream2',this)">样式2</button>
+<button onclick="set('decor','OutCream3',this)">样式3</button>
+</div>
+
+<div class="section">
+<h3>Topping（最多2个）</h3>
+<button onclick="toggleTop('TopCube',this)">方块</button>
+<button onclick="toggleTop('TopFruit',this)">水果</button>
+</div>
+
+<!-- ⭐ 新增留言框 -->
+<div class="section">
+<h3>留言（蛋糕写字）</h3>
+<input 
+  id="messageInput"
+  type="text"
+  placeholder="写点什么，比如：生日快乐"
+  oninput="updateMessage()"
+  style="padding:8px; width:220px; border-radius:10px; border:1px solid #ccc;"
+>
+</div>
+
+<!-- 蛋糕区域 -->
+<div id="cake">
+<img id="inside" src="InsideBasic.png">
+<img id="base" src="InnerVanilla.png">
+<img id="l1" src="">
+<img id="l2" src="">
+<img id="outside" src="OutsideBasic.png">
+<img id="decor" src="">
+<div id="tops"></div>
+</div>
+
+<script>
+
+let cake={
+outside:'OutsideBasic',
+inside:'InsideBasic',
+base:'InnerVanilla',
+l1:'',
+l2:'',
+decor:'',
+tops:[],
+message:''   // ⭐ 新增
+}
+
+// topping 位置
+const toppingPositions = {
+  TopCube: { left: 80, top: 10 },
+  TopFruit: { left: 120, top: 5 }
+}
+
+// 单选
+function set(type,val,btn){
+cake[type]=val
+let group=btn.parentElement.querySelectorAll('button')
+group.forEach(b=>b.classList.remove('active'))
+btn.classList.add('active')
+update()
+}
+
+// ⭐ 限制最多2个 topping
+function toggleTop(val,btn){
+
+if(cake.tops.includes(val)){
+  cake.tops=cake.tops.filter(t=>t!==val)
+  btn.classList.remove('active')
+}else{
+
+  if(cake.tops.length>=2){
+    alert("最多只能选2个 topping")
+    return
+  }
+
+  cake.tops.push(val)
+  btn.classList.add('active')
+}
+
+update()
+}
+
+// ⭐ 留言
+function updateMessage(){
+  cake.message = document.getElementById("messageInput").value;
+}
+
+function update(){
+
+ document.getElementById('base').src=cake.base+'.png'
+ document.getElementById('inside').src=cake.inside+'.png'
+ document.getElementById('outside').src=cake.outside+'.png'
+
+ document.getElementById('l1').src=cake.l1?cake.l1+'.png':''
+ document.getElementById('l2').src=cake.l2?cake.l2+'.png':''
+
+ document.getElementById('decor').src=cake.decor?cake.decor+'.png':''
+
+ let layer=document.getElementById('tops')
+ layer.innerHTML=''
+
+ cake.tops.forEach((t)=>{
+  let img=document.createElement('img')
+  img.src=t+'.png'
+  img.style.width='60px'
+  img.style.position='absolute'
+
+  img.style.left = toppingPositions[t].left + 'px'
+  img.style.top = toppingPositions[t].top + 'px'
+
+  layer.appendChild(img)
+ })
+}
+
+update()
+
+</script>
+
+</body>
+</html>
